@@ -1,0 +1,54 @@
+name: Build Windows
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Windows x64 Release
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Configure
+        run: >-
+          cmake -S . -B build/ci
+          -G "Visual Studio 17 2022" -A x64
+          -DCMAKE_C_STANDARD=11
+          -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+
+      - name: Build
+        run: cmake --build build/ci --config Release --parallel 2
+
+      - name: Prepare artifact
+        run: |
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          Copy-Item -LiteralPath build/ci/Release/git.exe -Destination dist/git.exe
+          Copy-Item -LiteralPath README.md, LICENSE -Destination dist
+          $checksum = (Get-FileHash -LiteralPath dist/git.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$checksum  git.exe" | Set-Content -LiteralPath dist/SHA256SUMS.txt -Encoding ascii
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: cyg-git-windows-x64
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
