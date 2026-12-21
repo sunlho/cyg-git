@@ -38,8 +38,9 @@ Cygwin's argument expansion when Git is launched by a native Windows application
 
 ## Get a Windows build
 
-Open this repository's **Actions** tab, select a successful **Build Windows** run,
-and download **cyg-git-windows-x64** from its **Artifacts** section.
+Download `cyg-git-<version>-windows-x64.zip` from this repository's **Releases**
+page, or open the **Actions** tab, select a successful **Build Windows** run, and
+download **cyg-git-windows-x64** from its **Artifacts** section.
 
 The archive contains:
 
@@ -50,8 +51,12 @@ The archive contains:
 | `README.md` | Build and usage instructions |
 | `LICENSE` | MIT license |
 
-The workflow runs on pushes, pull requests and manual dispatch. It builds Release
-with MSVC and the static MSVC runtime, and retains artifacts for 30 days.
+The workflow runs on `v*` version tag pushes and manual dispatch. It builds
+Release with MSVC and the static MSVC runtime, runs the test suite, and retains
+artifacts for 30 days. Pushing a version tag matching `v*` (for example `v1.0.0`
+or `v1.0.0-rc.1`) automatically publishes a GitHub Release with the zipped
+archive and its `SHA256SUMS.txt` (tags containing `-` are marked as
+pre-releases).
 
 The destination machine still needs Cygwin Git. The archive does not bundle Git
 or the Cygwin runtime.
